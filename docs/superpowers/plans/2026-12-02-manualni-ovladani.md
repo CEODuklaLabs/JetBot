@@ -203,7 +203,7 @@ def test_unknown_path(self):      # 404, i pro "/../guard.py"
 **Files:**
 - Create: `deploy/jetbot-web.service`, `README.md`
 
-- [ ] **Step 1:** Zkopíruj `jetbot_web`, `tests` a `deploy` do `~/jetbot-web` přes `scp`
+- [x] **Step 1:** Zkopíruj `jetbot_web`, `tests` a `deploy` do `~/jetbot-web` přes `scp`
   a spusť testy na Jetsonu. Všechny projdou.
 - [ ] **Step 2:** Kola ve vzduchu. Spusť `python3 -m jetbot_web`, otevři
   `http://192.168.55.1:8080` a s uživatelem ověř čtyři směry a blokování černou páskou.
