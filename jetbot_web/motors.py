@@ -17,7 +17,7 @@ class I2CBus:
 	def __init__(self, bus=1, address=0x60):
 		import fcntl
 
-		self._fd = os.open("/dev/i2c-{}".format(bus), os.O_RDWR)
+		self._fd = os.open(f"/dev/i2c-{bus}", os.O_RDWR)
 		fcntl.ioctl(self._fd, I2C_SLAVE, address)
 
 	def write(self, register, value):
