@@ -154,7 +154,7 @@ def test_invalid_input_raises(self):       # "up", NaN, -1, "fast": ValueError, 
   Bez `source` otevře CSI kameru přes `nvarguscamerasrc`, 640x360, 30 fps,
   `appsink drop=1 max-buffers=1`.
 
-- [ ] **Step 1:** Napiš testy s falešným zdrojem (`read() -> (ok, frame)`).
+- [x] **Step 1:** Napiš testy s falešným zdrojem (`read() -> (ok, frame)`).
 
 ```python
 def test_frames_reach_callback(self):
@@ -162,9 +162,9 @@ def test_failed_read_calls_nothing(self):      # ok == False: žádné volání
 def test_callback_error_keeps_thread(self):    # výjimka v on_frame, další snímek dorazí
 ```
 
-- [ ] **Step 2:** Spusť testy, očekává se selhání.
-- [ ] **Step 3:** Implementuj se čtením ve vlastním vlákně.
-- [ ] **Step 4:** Testy projdou. Na Jetsonu ověř, že skutečná kamera dá snímek 640x360,
+- [x] **Step 2:** Spusť testy, očekává se selhání.
+- [x] **Step 3:** Implementuj se čtením ve vlastním vlákně.
+- [x] **Step 4:** Testy projdou. Na Jetsonu ověř, že skutečná kamera dá snímek 640x360,
   a zkontroluj, že obraz není vzhůru nohama. Commit `feat: camera`.
 
 ### Task 5: Web
