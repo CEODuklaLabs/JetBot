@@ -90,7 +90,7 @@ def test_stop(self):
   `LineDetector(dark_threshold=70, roi_top=0.55, min_area=0.01, min_zone=0.03,
   min_edge=0.5, min_brightness=40).detect(frame_bgr) -> Detection`
 
-- [ ] **Step 1:** Napiš testy na umělých snímcích 640x360 (podklad 220, čára 20).
+- [x] **Step 1:** Napiš testy na umělých snímcích 640x360 (podklad 220, čára 20).
 
 ```python
 def test_clear_floor(self):          # == Detection(False, False, False)
@@ -104,12 +104,12 @@ def test_soft_shadow_ignored(self):  # plynulý přechod 220 -> 50: vše False
 def test_dark_frame_blocks(self):    # celý snímek 10: == Detection(True, True, True)
 ```
 
-- [ ] **Step 2:** Spusť testy, očekává se selhání.
-- [ ] **Step 3:** Implementuj. Postup: v dolní části obrazu maska `šedá < dark_threshold`;
+- [x] **Step 2:** Spusť testy, očekává se selhání.
+- [x] **Step 3:** Implementuj. Postup: v dolní části obrazu maska `šedá < dark_threshold`;
   souvislé oblasti o ploše aspoň `min_area`; ponech jen ty, u nichž aspoň `min_edge`
   obrysu leží na rozšířených hranách z `cv2.Canny(50, 150)`. Zóny jsou třetiny šířky.
   Oblast pokrývající aspoň `min_zone` střední zóny dá `forward`, jinak `left`/`right`.
-- [ ] **Step 4:** Spusť testy, všechny projdou. Commit `feat: line detector`.
+- [x] **Step 4:** Spusť testy, všechny projdou. Commit `feat: line detector`.
 
 ### Task 3: Hlídač
 
