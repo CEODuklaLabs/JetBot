@@ -179,7 +179,7 @@ def test_callback_error_keeps_thread(self):    # výjimka v on_frame, další sn
   `/stream.mjpg`, `/api/status?client=ID`; `POST /api/drive`
   `{"client", "direction", "speed"}` (200 `ok`, 409 `blocked`/`busy`, 400), `POST /api/stop`
 
-- [ ] **Step 1:** Napiš testy proti serveru na portu 0.
+- [x] **Step 1:** Napiš testy proti serveru na portu 0.
 
 ```python
 def test_drive_ok(self):          # 200, {"result": "ok"}
@@ -190,13 +190,13 @@ def test_stop(self):              # 200, guard.stop se zavolal
 def test_unknown_path(self):      # 404, i pro "/../guard.py"
 ```
 
-- [ ] **Step 2:** Spusť testy, očekává se selhání.
-- [ ] **Step 3:** Implementuj server a `__main__`: propojení částí, vlákno volající
+- [x] **Step 2:** Spusť testy, očekává se selhání.
+- [x] **Step 3:** Implementuj server a `__main__`: propojení částí, vlákno volající
   `guard.tick()` po 50 ms, na `SIGTERM`, `SIGINT` i při výjimce `motors.stop()`.
-- [ ] **Step 4:** Stránka podle náčrtu v návrhu. Povel se opakuje po 150 ms, dokud je
+- [x] **Step 4:** Stránka podle náčrtu v návrhu. Povel se opakuje po 150 ms, dokud je
   stisk. `stop` při `pointerup`, `pointercancel`, `pointerleave`, `blur` a
   `visibilitychange`. Šipky a WASD řídí, mezerník zastaví. Zablokované tlačítko je červené.
-- [ ] **Step 5:** Testy, `biome check` a `html-validate` projdou. Commit `feat: web control`.
+- [x] **Step 5:** Testy, `biome check` a `html-validate` projdou. Commit `feat: web control`.
 
 ### Task 6: Nasazení na robota
 
