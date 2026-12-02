@@ -218,7 +218,7 @@ def test_unknown_path(self):      # 404, i pro "/../guard.py"
 
 ### Task 7: Wi-Fi a zkouška v provozu
 
-- [ ] **Step 1:** Připoj Jetson na Wi-Fi (`nmcli`), název a heslo dodá uživatel.
+- [x] **Step 1:** Připoj Jetson na Wi-Fi (`nmcli`), název a heslo dodá uživatel.
   Heslo nikam do projektu neukládej.
 - [ ] **Step 2:** Otevři web z telefonu přes adresu na Wi-Fi.
 - [ ] **Step 3:** Na zemi, s uživatelem: 10 nájezdů na čáru vpřed, 10 z 10 zastaví před
