@@ -56,8 +56,8 @@
   `Motors(bus)` s `set(left: float, right: float)` (rozsah -1 až 1) a `stop()`;
   `python3 -m jetbot_web.motors --off`
 
-- [ ] **Step 1:** `git init` v `C:\Users\petra\jetbot-web`.
-- [ ] **Step 2:** Vytvoř klíč `~/.ssh/jetbot_ed25519` bez hesla a veřejnou část přidej na
+- [x] **Step 1:** `git init` v `C:\Users\petra\jetbot-web`.
+- [x] **Step 2:** Vytvoř klíč `~/.ssh/jetbot_ed25519` bez hesla a veřejnou část přidej na
   Jetsonu do `~/.ssh/authorized_keys` (přes COM3).
   Ověř: `ssh -i ~/.ssh/jetbot_ed25519 robot2@192.168.55.1 hostname` vypíše `robot2`.
 - [ ] **Step 3:** Napiš testy. `FakeBus` ukládá zápisy do slovníku registrů.
