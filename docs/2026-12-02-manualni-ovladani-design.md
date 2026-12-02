@@ -33,7 +33,9 @@ kterých je před robotem černá čára. Součástí zadání je neuronová sí
 - I2C sběrnice 1: `0x60` a `0x70` (motory), `0x3c` (displej), `0x41` (baterie).
   Typy čipů jsou odhad podle adres. Motory se při zkoušce 2026-12-02 roztočily
   (řízení přes `0x60`), potvrdil to uživatel. Směry sedí: motor 1 je levé kolo
-  (PWM kanály 8, 9, 10 a 0, 1), motor 2 pravé (kanály 11, 12, 13 a 2, 3).
+  (PWM kanály 8, 9, 10 a 0, 1), motor 2 pravé (kanály 11, 12, 13 a 2, 3). Zkouška
+  s webem ukázala, že směr otáčení obou motorů je vůči kameře obrácený. Opraveno
+  v `jetbot_web/motors.py`.
 - Nainstalováno: OpenCV 4.1.1, NumPy 1.13.3. Chybí: smbus, webový framework,
   knihovna pro neuronové sítě.
 - Wi-Fi je odpojená. Přístup přes USB: 192.168.55.1 (SSH a sériová linka COM3).

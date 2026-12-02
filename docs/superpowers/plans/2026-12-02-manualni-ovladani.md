@@ -19,8 +19,8 @@
 - Povel i snímek starší než 0,5 s se považuje za chybějící.
 - Couvání se nikdy neblokuje.
 - Motory: PCA9685 na `0x60`, sběrnice 1, prescale 3, MODE1 `0xA1`, MODE2 `0x04`.
-  Levé kolo: PWM 8, IN2 9, IN1 10, dále kanály 1 (vpřed) a 0 (vzad).
-  Pravé kolo: IN1 11, IN2 12, PWM 13, dále kanály 2 (vpřed) a 3 (vzad).
+  Levé kolo: PWM 8, vpřed 9 a 0, vzad 10 a 1.
+  Pravé kolo: PWM 13, vpřed 12 a 3, vzad 11 a 2. (Obráceno po zkoušce s webem.)
 - Testy v počítači:
   `uv run --system-certs --with numpy --with opencv-python-headless python -m unittest discover -s tests -v`
 - Testy na Jetsonu (v `~/jetbot-web`): `python3 -m unittest discover -s tests -v`

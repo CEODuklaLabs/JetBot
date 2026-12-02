@@ -37,23 +37,24 @@ class MotorsTest(unittest.TestCase):
 		self.assertEqual(self.bus.registers[0xFD], 0x10)
 		self.assertEqual(self.bus.registers[0xFE], 3)
 
+	# The motors are wired reversed: robot-forward uses the "backward" pins.
 	def test_forward_left_wheel(self):
 		self.motors.set(0.5, 0)
 		self.assertEqual(
-			self.channels(10, 9, 8, 1, 0), ["on", "off", 2047, 2047, "off"]
+			self.channels(9, 10, 8, 0, 1), ["on", "off", 2047, 2047, "off"]
 		)
 		self.assertEqual(self.channels(11, 12, 13, 2, 3), ["off"] * 5)
 
 	def test_backward_right_wheel(self):
 		self.motors.set(0, -0.5)
 		self.assertEqual(
-			self.channels(12, 11, 13, 3, 2), ["on", "off", 2047, 2047, "off"]
+			self.channels(11, 12, 13, 2, 3), ["on", "off", 2047, 2047, "off"]
 		)
 		self.assertEqual(self.channels(8, 9, 10, 0, 1), ["off"] * 5)
 
 	def test_values_are_clamped(self):
 		self.motors.set(5, -5)
-		self.assertEqual(self.channels(8, 1, 13, 3), [4095] * 4)
+		self.assertEqual(self.channels(8, 0, 13, 2), [4095] * 4)
 
 	def test_stop(self):
 		self.motors.set(1, 1)

@@ -9,8 +9,9 @@ ALL_OFF_HIGH = 0xFD
 FULL = 0x10
 
 # PCA9685 channels of one wheel. Both known board wirings are driven at once.
-LEFT = {"pwm": 8, "forward": 10, "backward": 9, "alt_forward": 1, "alt_backward": 0}
-RIGHT = {"pwm": 13, "forward": 11, "backward": 12, "alt_forward": 2, "alt_backward": 3}
+# "forward" means the robot moves toward the camera (checked on the robot).
+LEFT = {"pwm": 8, "forward": 9, "backward": 10, "alt_forward": 0, "alt_backward": 1}
+RIGHT = {"pwm": 13, "forward": 12, "backward": 11, "alt_forward": 3, "alt_backward": 2}
 
 
 class I2CBus:
