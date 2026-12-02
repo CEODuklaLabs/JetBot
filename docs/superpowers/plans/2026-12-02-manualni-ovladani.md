@@ -125,7 +125,7 @@ def test_dark_frame_blocks(self):    # celý snímek 10: == Detection(True, True
   `left`, `right`), `moving`, `camera_ok`, `busy`. Směry: `forward (1, 1)`,
   `backward (-1, -1)`, `left (-1, 1)`, `right (1, -1)`.
 
-- [ ] **Step 1:** Napiš testy s falešnými motory a hodinami.
+- [x] **Step 1:** Napiš testy s falešnými motory a hodinami.
 
 ```python
 def test_blocked_without_frame(self):      # forward "blocked", backward "ok"
@@ -139,9 +139,9 @@ def test_second_client_busy(self):         # "busy"; po 2.01 s "ok"
 def test_invalid_input_raises(self):       # "up", NaN, -1, "fast": ValueError, bez pohybu
 ```
 
-- [ ] **Step 2:** Spusť testy, očekává se selhání.
-- [ ] **Step 3:** Implementuj, všechny veřejné metody pod jedním zámkem.
-- [ ] **Step 4:** Spusť testy, všechny projdou. Commit `feat: drive guard`.
+- [x] **Step 2:** Spusť testy, očekává se selhání.
+- [x] **Step 3:** Implementuj, všechny veřejné metody pod jedním zámkem.
+- [x] **Step 4:** Spusť testy, všechny projdou. Commit `feat: drive guard`.
 
 ### Task 4: Kamera
 
