@@ -60,7 +60,7 @@
 - [x] **Step 2:** Vytvoř klíč `~/.ssh/jetbot_ed25519` bez hesla a veřejnou část přidej na
   Jetsonu do `~/.ssh/authorized_keys` (přes COM3).
   Ověř: `ssh -i ~/.ssh/jetbot_ed25519 robot2@192.168.55.1 hostname` vypíše `robot2`.
-- [ ] **Step 3:** Napiš testy. `FakeBus` ukládá zápisy do slovníku registrů.
+- [x] **Step 3:** Napiš testy. `FakeBus` ukládá zápisy do slovníku registrů.
 
 ```python
 def test_init_leaves_motors_off(self):
@@ -75,10 +75,10 @@ def test_stop(self):
 	# po set(1, 1) a stop() je 0xFD == 0x10
 ```
 
-- [ ] **Step 4:** Spusť testy, očekává se selhání (modul neexistuje).
-- [ ] **Step 5:** Implementuj `motors.py`. `I2CBus` používá `/dev/i2c-1` a `ioctl` 0x0703;
+- [x] **Step 4:** Spusť testy, očekává se selhání (modul neexistuje).
+- [x] **Step 5:** Implementuj `motors.py`. `I2CBus` používá `/dev/i2c-1` a `ioctl` 0x0703;
   `fcntl` importuj až uvnitř třídy, aby testy běžely i na Windows.
-- [ ] **Step 6:** Spusť testy, všechny projdou. Commit `feat: motor control`.
+- [x] **Step 6:** Spusť testy, všechny projdou. Commit `feat: motor control`.
 
 ### Task 2: Detektor čáry
 
