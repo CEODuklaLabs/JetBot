@@ -238,4 +238,4 @@ chybě zápisu se nahrávání vypne; blokování tím nesmí být dotčeno.
 
 - [x] **Step 1:** Testy a `Recorder`.
 - [x] **Step 2:** `POST /api/record {"on": bool}`, stav ve `/api/status`, tlačítko NAHRÁVAT.
-- [ ] **Step 3:** Nasazení na robota a ověření, že snímky a popisky vznikají.
+- [x] **Step 3:** Nasazení na robota a ověření, že snímky a popisky vznikají.
