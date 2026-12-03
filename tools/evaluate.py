@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 
 from jetbot_web.detector import Detection, LineDetector
-from jetbot_web.netdetector import preprocess
+from jetbot_web.netdetector import NetDetector, preprocess
 from tools.dataset import examples
 
 MODEL = "models/blocker.onnx"
@@ -97,8 +97,9 @@ def main():
 	truth = [flags for _, flags, _ in chosen]
 	with open(THRESHOLDS) as file:
 		thresholds = json.load(file)
-	limits = np.array([thresholds[key] for key in Detection._fields])
-	network = [tuple(bool(v) for v in row) for row in predict(MODEL, paths) >= limits]
+	# The robot's own class, so its darkness and other checks are measured too.
+	robot = NetDetector(MODEL, THRESHOLDS)
+	network = [robot.detect(cv2.imread(path)) for path in paths]
 	detector = LineDetector()
 	old = [detector.detect(cv2.imread(path)) for path in paths]
 	print(f"{len(chosen)} frames, thresholds {thresholds}")

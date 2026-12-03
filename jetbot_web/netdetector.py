@@ -25,21 +25,30 @@ def preprocess(frame_bgr):
 class NetDetector:
 	"""Same interface as LineDetector, decided by the trained network."""
 
-	def __init__(self, model_path, thresholds_path, min_brightness=40):
+	def __init__(self, model_path, thresholds_path, min_brightness=40, min_texture=3.0):
 		with open(thresholds_path) as file:
 			thresholds = json.load(file)
-		self._thresholds = np.array([thresholds[key] for key in Detection._fields])
+		values = [thresholds[key] for key in Detection._fields]
+		# A wrong value would silently never block. NaN fails the comparison too.
+		if not all(type(v) in (int, float) and 0 < v < 1 for v in values):
+			raise ValueError(
+				f"{thresholds_path}: every threshold must be a number between 0 and 1"
+			)
+		self._thresholds = np.array(values)
 		self.min_brightness = min_brightness
+		# The recorded floor never had a standard deviation under 4.4.
+		self.min_texture = min_texture
 		self._net = cv2.dnn.readNetFromONNX(model_path)
 		# One run now, so a network this OpenCV cannot run fails at the start.
 		self._probabilities(np.zeros((360, 640, 3), np.uint8))
 
 	def detect(self, frame_bgr):
 		top = int(frame_bgr.shape[0] * ROI_TOP)
-		if (
-			cv2.cvtColor(frame_bgr[top:], cv2.COLOR_BGR2GRAY).mean()
-			< self.min_brightness
-		):
+		gray = cv2.cvtColor(frame_bgr[top:], cv2.COLOR_BGR2GRAY)
+		# Small, so that camera noise does not look like something in the picture.
+		small = cv2.resize(gray, INPUT_SIZE, interpolation=cv2.INTER_AREA)
+		# Dark, or one flat surface: the camera is covered or sees something unknown.
+		if gray.mean() < self.min_brightness or small.std() < self.min_texture:
 			return Detection(True, True, True)
 		probabilities = self._probabilities(frame_bgr)
 		return Detection(*(bool(v) for v in probabilities >= self._thresholds))

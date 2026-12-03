@@ -15,6 +15,9 @@ const keys = {
 	d: "right",
 };
 
+// Shift or Caps Lock turns "w" into "W"; press and release must still match.
+const directionOf = (key) => keys[key.length === 1 ? key.toLowerCase() : key];
+
 let active = null;
 let timer = null;
 let pending = false;
@@ -126,15 +129,15 @@ document.addEventListener("keydown", (event) => {
 		event.preventDefault();
 		endHold();
 		stopRobot();
-	} else if (keys[event.key]) {
+	} else if (directionOf(event.key)) {
 		event.preventDefault();
 		if (!event.repeat) {
-			press(keys[event.key]);
+			press(directionOf(event.key));
 		}
 	}
 });
 document.addEventListener("keyup", (event) => {
-	if (keys[event.key] && keys[event.key] === active) {
+	if (directionOf(event.key) && directionOf(event.key) === active) {
 		release();
 	}
 });

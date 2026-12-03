@@ -44,6 +44,18 @@ def make_detector(arguments):
 	)
 
 
+def handle_stop_signals(signals=signal):
+	"""Make these signals end through the cleanup of main(), which stops the motors."""
+	for name in ("SIGTERM", "SIGHUP", "SIGQUIT"):
+		number = getattr(signals, name, None)
+		if number is None:
+			continue
+		# nohup ignores SIGHUP on purpose: the program is meant to live on then.
+		if name == "SIGHUP" and signals.getsignal(number) == signals.SIG_IGN:
+			continue
+		signals.signal(number, lambda number, frame: sys.exit(0))
+
+
 def main():
 	logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 	detector = make_detector(sys.argv[1:])
@@ -59,8 +71,8 @@ def main():
 
 	camera = Camera(on_frame)
 	stopping = threading.Event()
-	# SIGTERM must run the cleanup below, like Ctrl+C does.
-	signal.signal(signal.SIGTERM, lambda number, frame: sys.exit(0))
+	# They must run the cleanup below, like Ctrl+C does.
+	handle_stop_signals()
 	server = None
 	try:
 		server = make_server(guard, camera, recorder)

@@ -23,6 +23,12 @@ def frame(value=120):
 	return np.full((360, 640, 3), value, np.uint8)
 
 
+def floor(darkest=90, lightest=150):
+	"""A frame with some variation in it, like a real floor."""
+	shades = np.linspace(darkest, lightest, 640).astype(np.uint8)
+	return np.dstack([np.tile(shades, (360, 1))] * 3)
+
+
 class PreprocessTest(unittest.TestCase):
 	def test_shape_and_type(self):
 		blob = preprocess(frame())
@@ -64,31 +70,45 @@ class NetDetectorTest(unittest.TestCase):
 		values = {"forward": forward, "left": left, "right": right}
 		return NetDetector(MODEL, self.write("t.json", json.dumps(values)))
 
-	def test_each_direction_has_its_own_threshold(self):
-		# Probabilities lie between 0 and 1, so 0 always blocks and 2 never does.
-		self.assertEqual(
-			self.detector(0, 2, 0).detect(frame()), Detection(True, False, True)
-		)
-		self.assertEqual(
-			self.detector(2, 0, 2).detect(frame()), Detection(False, True, False)
-		)
+	def answering(self, logits, thresholds=(0.5, 0.5, 0.5)):
+		"""A detector whose network always answers with these numbers."""
 
-	def test_darkness_blocks_everything(self):
-		self.assertEqual(
-			self.detector(2, 2, 2).detect(frame(10)), Detection(True, True, True)
-		)
-
-	def test_broken_numbers_block_everything(self):
-		class BrokenNet:
+		class FixedNet:
 			def setInput(self, blob):
 				pass
 
 			def forward(self):
-				return np.full((1, 3), np.nan, np.float32)
+				return np.array([logits], np.float32)
 
-		detector = self.detector(0.5, 0.5, 0.5)
-		detector._net = BrokenNet()
-		self.assertEqual(detector.detect(frame()), Detection(True, True, True))
+		detector = self.detector(*thresholds)
+		detector._net = FixedNet()
+		return detector
+
+	def test_each_direction_has_its_own_threshold(self):
+		# Logit 0 is probability 0.5.
+		detector = self.answering((0, 0, 0), (0.4, 0.6, 0.4))
+		self.assertEqual(detector.detect(floor()), Detection(True, False, True))
+
+	def test_darkness_blocks_everything(self):
+		detector = self.answering((-9, -9, -9))
+		self.assertEqual(detector.detect(floor(0, 60)), Detection(True, True, True))
+
+	def test_picture_without_any_texture_blocks_everything(self):
+		# A covered lens or something right in front of it, however bright.
+		detector = self.answering((-9, -9, -9))
+		for value in (60, 120, 234):
+			self.assertEqual(detector.detect(frame(value)), Detection(True, True, True))
+		self.assertEqual(detector.detect(floor()), Detection(False, False, False))
+
+	def test_broken_numbers_block_everything(self):
+		detector = self.answering((np.nan, np.nan, np.nan))
+		self.assertEqual(detector.detect(floor()), Detection(True, True, True))
+
+	def test_threshold_that_is_not_a_probability_fails_at_start(self):
+		for value in ("NaN", "47", "0", "1", "-0.5", '"0.47"', "null", "true"):
+			text = f'{{"forward": {value}, "left": 0.5, "right": 0.5}}'
+			with self.assertRaises(ValueError, msg=value):
+				NetDetector(MODEL, self.write("t.json", text))
 
 	def test_missing_or_broken_files_fail_at_start(self):
 		missing = os.path.join(self.folder, "nothing")
