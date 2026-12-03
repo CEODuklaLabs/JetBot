@@ -72,15 +72,15 @@ Největší riziko, proto první. Potřebuje zapnutého robota na síti. Motory 
 - Hlava sítě zachovává polohu: `Conv2d(512, 32, 1)`, ReLU, Flatten, Dropout(0.5),
   `Linear(2080, 3)`. Globální průměrování by smazalo rozdíl vlevo a vpravo.
 
-- [ ] **Step 1:** Test `preprocess`: tvar (1, 3, 96, 224), typ float32; snímek, kde je
+- [x] **Step 1:** Test `preprocess`: tvar (1, 3, 96, 224), typ float32; snímek, kde je
   červený jen spodek, dá nejvyšší hodnoty v kanálu 0 (RGB); změna horních 55 % snímku
   výsledek nezmění. Normalizace ImageNet (průměr 0.485, 0.456, 0.406; odchylka 0.229,
   0.224, 0.225).
-- [ ] **Step 2:** `preprocess` a `model.py`; stáhnout PyTorch (asi 200 MB) a předtrénované
+- [x] **Step 2:** `preprocess` a `model.py`; stáhnout PyTorch (asi 200 MB) a předtrénované
   váhy SqueezeNet (asi 5 MB).
-- [ ] **Step 3:** Vyexportuj nenaučenou síť. V počítači porovnej `cv2.dnn` a PyTorch:
+- [x] **Step 3:** Vyexportuj nenaučenou síť. V počítači porovnej `cv2.dnn` a PyTorch:
   rozdíl pod 0.001.
-- [ ] **Step 4:** Zkopíruj na Jetson, `tools/bench.py` změří medián z 50 snímků při
+- [x] **Step 4:** Zkopíruj na Jetson, `tools/bench.py` změří medián z 50 snímků při
   běžícím serveru a vypíše výstupy. Očekávání: načte se, rozdíl proti počítači pod 0.01,
   do 150 ms. Když ne, zapiš rozhodnutí (menší vstup nebo ResNet18) a zkus znovu.
 - [ ] **Step 5:** Commit `feat: network input and export`.
