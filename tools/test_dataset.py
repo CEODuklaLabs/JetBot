@@ -1,9 +1,26 @@
 import itertools
+import os
+import shutil
+import tempfile
 import unittest
 
 import numpy as np
 
-from tools.dataset import mirror, split, training_flags
+from tools.dataset import examples, mirror, split, training_flags
+from tools.labels import write_labels
+from tools.test_labels import make_session
+
+
+class ExamplesTest(unittest.TestCase):
+	def test_only_checked_frames_with_the_training_rule(self):
+		root = tempfile.mkdtemp()
+		self.addCleanup(shutil.rmtree, root, True)
+		session = make_session(root, "session-a")
+		write_labels(os.path.join(session, "checked.csv"), {"000002.jpg": (1, 1, 1)})
+		self.assertEqual(
+			examples(root),
+			[(os.path.join(session, "000002.jpg"), (True, False, False), "train")],
+		)
 
 
 class TrainingFlagsTest(unittest.TestCase):
@@ -18,7 +35,7 @@ class TrainingFlagsTest(unittest.TestCase):
 
 class SplitTest(unittest.TestCase):
 	def setUp(self):
-		self.names = ["%06d.jpg" % number for number in range(500)]
+		self.names = [f"{number:06d}.jpg" for number in range(500)]
 		self.parts = split(self.names)
 		self.order = [self.parts[name] for name in self.names]
 

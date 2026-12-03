@@ -116,14 +116,14 @@ Největší riziko, proto první. Potřebuje zapnutého robota na síti. Motory 
   `{"forward": p, "left": p, "right": p}`;
   `evaluate.count(truth, predicted) -> {směr: (přehlédnuto, mělo, falešně, nemělo)}`.
 
-- [ ] **Step 1:** Test a kód `count`.
-- [ ] **Step 2:** `train.py`: nejdřív jen hlava, potom jemně celá síť; zrcadlení, změny
+- [x] **Step 1:** Test a kód `count`.
+- [x] **Step 2:** `train.py`: nejdřív jen hlava, potom jemně celá síť; zrcadlení, změny
   jasu a barev, rozmazání. Bez posunů do stran, ty by měnily popisky. Pevné náhodné
   semínko.
-- [ ] **Step 3:** Nauč síť. Prahy vyber jen na `val`: nejmenší 3 × přehlédnuto + falešně.
-- [ ] **Step 4:** `evaluate.py` na `test`: tabulka síť proti OpenCV a koláž chybných
+- [x] **Step 3:** Nauč síť. Prahy vyber jen na `val`: nejmenší 3 × přehlédnuto + falešně.
+- [x] **Step 4:** `evaluate.py` na `test`: tabulka síť proti OpenCV a koláž chybných
   snímků. Porovnej s částí "dost dobré". Čísla ukaž uživateli.
-- [ ] **Step 5:** Commit `feat: trained network`.
+- [x] **Step 5:** Commit `feat: trained network`.
 
 ### Task 4: Síť na robotu
 

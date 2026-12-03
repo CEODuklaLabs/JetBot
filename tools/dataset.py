@@ -1,5 +1,9 @@
 """What the network learns from: rule for labels, split into parts, mirroring."""
 
+import os
+
+from tools.labels import frames, read_labels, sessions
+
 # In every five blocks of frames the fourth one tunes and the fifth one tests.
 PARTS = ("train", "train", "train", "val", "test")
 
@@ -29,3 +33,16 @@ def mirror(image, flags):
 	"""Flip a picture left to right; left and right swap with it."""
 	forward, left, right = flags
 	return image[:, ::-1].copy(), (forward, right, left)
+
+
+def examples(root):
+	"""Return [(image path, flags to learn, part)] for every checked frame."""
+	result = []
+	for session in sessions(root):
+		checked = read_labels(os.path.join(session, "checked.csv"))
+		parts = split(frames(session))
+		result += [
+			(os.path.join(session, name), training_flags(checked[name]), parts[name])
+			for name in sorted(checked)
+		]
+	return result
