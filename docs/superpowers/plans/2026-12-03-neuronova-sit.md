@@ -138,9 +138,9 @@ Největší riziko, proto první. Potřebuje zapnutého robota na síti. Motory 
 - [x] **Step 1:** Testy: práh platí pro každý směr zvlášť; tma blokuje všechny tři směry;
   chybějící nebo poškozený soubor vyvolá chybu při startu.
 - [x] **Step 2:** Kód; robotí i nástrojové testy prochází.
-- [ ] **Step 3:** Nasaď včetně `models/`, spusť testy na Jetsonu, ověř shodu výstupů
+- [x] **Step 3:** Nasaď včetně `models/`, spusť testy na Jetsonu, ověř shodu výstupů
   s počítačem na 20 snímcích a čas na snímek.
-- [ ] **Step 4:** Commit `feat: network decides blocking`.
+- [x] **Step 4:** Commit `feat: network decides blocking`.
 
 ### Task 5: Zkouška v provozu
 
