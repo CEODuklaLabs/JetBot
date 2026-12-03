@@ -268,7 +268,7 @@ z robota se nemění.
 Běží jen na tomto počítači (127.0.0.1). Ukáže snímek s hranicí hlídané oblasti a zónami,
 klávesami se přepíná vpřed/vlevo/vpravo, Enter potvrdí. Ukládá do `checked.csv`.
 
-- [ ] **Step 1:** Testy a server
-- [ ] **Step 2:** Stránka, kontrola v prohlížeči
+- [x] **Step 1:** Testy a server
+- [x] **Step 2:** Stránka, kontrola v prohlížeči
 - [ ] **Step 3:** Uživatel projde snímky
 
