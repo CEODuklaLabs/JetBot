@@ -10,8 +10,10 @@ kterých je před robotem černá čára. Součástí zadání je neuronová sí
 
 ## Cíle
 - Ovládání vpřed, vzad, doleva, doprava a zastavení z webového prohlížeče.
-- Čára zasahující do středu (i napříč celým záběrem) blokuje jen jízdu vpřed. Čára
-  jen vlevo blokuje zatáčení doleva, jen vpravo doprava. (Upřesněno 2026-12-02.)
+- Čára jen vlevo blokuje zatáčení doleva, jen vpravo doprava, ve středu jízdu vpřed.
+  Zasahuje-li ze strany do středu, blokuje vpřed i tu stranu. Jde-li přes celou šířku
+  (obě strany i střed), blokuje jen vpřed, aby šlo zatočit. (Změněno 2026-12-03; platí
+  pro síť, detekce z etapy 1 do středu zasahující čáru blokuje jen vpřed.)
 - Couvání je vždy volné.
 - Ve finální verzi o blokování rozhoduje neuronová síť.
 
