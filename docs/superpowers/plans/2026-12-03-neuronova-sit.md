@@ -95,15 +95,15 @@ Největší riziko, proto první. Potřebuje zapnutého robota na síti. Motory 
   `split(names, block=50, gap=5) -> {name: "train" | "val" | "test" | None}` pro jednu
   složku; `mirror(image, flags) -> (image, flags)` (prohodí vlevo a vpravo).
 
-- [ ] **Step 1:** Zkopíruj oba `checked.csv` do `labels/<složka>.csv` a ulož do gitu,
+- [x] **Step 1:** Zkopíruj oba `checked.csv` do `labels/<složka>.csv` a ulož do gitu,
   ať ruční práce není jen na jednom místě.
-- [ ] **Step 2:** Testy a kód. `training_flags((True, True, True)) == (True, False,
+- [x] **Step 2:** Testy a kód. `training_flags((True, True, True)) == (True, False,
   False)`, ostatních 7 kombinací beze změny. `split`: bloky po 50 po sobě jdoucích
   snímcích, v každé pětici bloků je 4. na ladění (`val`) a 5. na test; trénovací snímky
   do 5 snímků od nich se vynechají (`None`). Sousední snímky jsou skoro stejné, náhodné
   dělení by výsledek přikrášlilo.
-- [ ] **Step 3:** Uprav text na stránce kontroly na nové pravidlo.
-- [ ] **Step 4:** Commit `feat: training data`.
+- [x] **Step 3:** Uprav text na stránce kontroly na nové pravidlo.
+- [x] **Step 4:** Commit `feat: training data`.
 
 ### Task 3: Učení a vyhodnocení
 

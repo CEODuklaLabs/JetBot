@@ -29,9 +29,8 @@ def main():
 			times.append(time.monotonic() - start)
 			outputs.append(output[0].copy())
 	print(
-		"OpenCV {}, {} frames, median {:.0f} ms, slowest {:.0f} ms".format(
-			cv2.__version__, len(times), np.median(times) * 1000, max(times) * 1000
-		)
+		f"OpenCV {cv2.__version__}, {len(times)} frames, "
+		f"median {np.median(times) * 1000:.0f} ms, slowest {max(times) * 1000:.0f} ms"
 	)
 	if len(sys.argv) > 3:
 		np.save(sys.argv[3], np.array(outputs))
