@@ -239,3 +239,36 @@ chybě zápisu se nahrávání vypne; blokování tím nesmí být dotčeno.
 - [x] **Step 1:** Testy a `Recorder`.
 - [x] **Step 2:** `POST /api/record {"on": bool}`, stav ve `/api/status`, tlačítko NAHRÁVAT.
 - [x] **Step 3:** Nasazení na robota a ověření, že snímky a popisky vznikají.
+
+### Task 9: Detekce na světlejší a rozmazanou pásku
+
+**Files:** Modify `jetbot_web/detector.py`, `tests/test_detector.py`
+
+Práh se odvozuje od jasu podlahy (0,72 × 75. percentil), hrany Canny 30/90, podíl hrany 0,3.
+Na 57 ručně popsaných snímcích: přehlédnuto 9 → 3, falešné blokování 1 → 0.
+Parametry byly vybrány na témže vzorku. Zbývá známá slabina: odlesk pásku rozdělí.
+
+- [x] **Step 1:** Testy (nejdřív selhaly na staré detekci) a úprava; 50 testů prochází
+- [x] **Step 2:** Nasazení na robota, testy tam, restart serveru
+
+### Task 10: Automatická anotace v počítači
+
+**Files:** Create `tools/labels.py`, `tools/test_labels.py`
+
+Pro každou složku `data/session-*` zapíše `auto.csv` (návrh z detekce). `labels.csv`
+z robota se nemění.
+
+- [ ] **Step 1:** Testy a kód
+- [ ] **Step 2:** Spuštění na všech nasbíraných snímcích
+
+### Task 11: Stránka na kontrolu popisků
+
+**Files:** Create `tools/label.py`, `tools/label.html`, `tools/label.js`, `tools/test_label.py`
+
+Běží jen na tomto počítači (127.0.0.1). Ukáže snímek s hranicí hlídané oblasti a zónami,
+klávesami se přepíná vpřed/vlevo/vpravo, Enter potvrdí. Ukládá do `checked.csv`.
+
+- [ ] **Step 1:** Testy a server
+- [ ] **Step 2:** Stránka, kontrola v prohlížeči
+- [ ] **Step 3:** Uživatel projde snímky
+

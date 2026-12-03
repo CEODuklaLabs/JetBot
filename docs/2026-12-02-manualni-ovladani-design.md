@@ -93,10 +93,15 @@ Zablokovaný směr je červený a nejde použít.
 ### Etapa 1: detekce kontrastu a hran
 V dolní části obrazu se v každé zóně hledá tmavá oblast s ostrým přechodem do
 světlého okolí. Prahy a výška sledované oblasti se dají nastavit.
+Tmavost se posuzuje vůči jasu podlahy ve snímku, ne pevnou hodnotou. (Upřesněno
+2026-12-03.)
 
 ### Etapa 2: neuronová síť
 - Web umí ukládat snímky při jízdě. Výsledek z etapy 1 slouží jako předběžný popis,
   který uživatel zkontroluje a opraví.
+- Návrh popisků se v počítači spočítá znovu aktuální detekcí. Kontrola probíhá na
+  místní stránce; počítá se jen páska v hlídané oblasti, pravidlo zón je stejné jako
+  u blokování. (Schváleno 2026-12-03.)
 - Malá předtrénovaná síť se třemi výstupy se doučí na počítači **(návrh)**.
 - Na Jetsonu pak nahradí detektor z etapy 1.
 
