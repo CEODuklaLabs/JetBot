@@ -270,5 +270,5 @@ klávesami se přepíná vpřed/vlevo/vpravo, Enter potvrdí. Ukládá do `check
 
 - [x] **Step 1:** Testy a server
 - [x] **Step 2:** Stránka, kontrola v prohlížeči
-- [ ] **Step 3:** Uživatel projde snímky
+- [x] **Step 3:** Uživatel projde snímky
 
