@@ -135,9 +135,9 @@ Největší riziko, proto první. Potřebuje zapnutého robota na síti. Motory 
   `detect(frame_bgr) -> Detection`; `python3 -m jetbot_web` používá síť,
   `python3 -m jetbot_web --opencv` starou detekci.
 
-- [ ] **Step 1:** Testy: práh platí pro každý směr zvlášť; tma blokuje všechny tři směry;
+- [x] **Step 1:** Testy: práh platí pro každý směr zvlášť; tma blokuje všechny tři směry;
   chybějící nebo poškozený soubor vyvolá chybu při startu.
-- [ ] **Step 2:** Kód; robotí i nástrojové testy prochází.
+- [x] **Step 2:** Kód; robotí i nástrojové testy prochází.
 - [ ] **Step 3:** Nasaď včetně `models/`, spusť testy na Jetsonu, ověř shodu výstupů
   s počítačem na 20 snímcích a čas na snímek.
 - [ ] **Step 4:** Commit `feat: network decides blocking`.

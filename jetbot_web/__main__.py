@@ -1,5 +1,9 @@
-"""Start the robot: python3 -m jetbot_web"""
+"""Start the robot: python3 -m jetbot_web
 
+The neural network decides what to block; --opencv uses the old detector instead.
+"""
+
+import argparse
 import logging
 import os
 import signal
@@ -10,11 +14,13 @@ from .camera import Camera
 from .detector import LineDetector
 from .guard import Guard
 from .motors import I2CBus, Motors
+from .netdetector import NetDetector
 from .recorder import Recorder
 from .server import make_server
 
 # Outside the code directory, so deploying new code never touches the photos.
 DATA = os.path.expanduser("~/jetbot-data")
+MODELS = os.path.join(os.path.dirname(os.path.dirname(__file__)), "models")
 
 log = logging.getLogger("jetbot_web")
 
@@ -27,11 +33,23 @@ def watchdog(guard, stopping):
 			log.exception("watchdog could not stop the motors")
 
 
+def make_detector(arguments):
+	parser = argparse.ArgumentParser(prog="python3 -m jetbot_web")
+	parser.add_argument("--opencv", action="store_true", help="no neural network")
+	if parser.parse_args(arguments).opencv:
+		return LineDetector()
+	# A network that does not load stops the start: no silent change of detector.
+	return NetDetector(
+		os.path.join(MODELS, "blocker.onnx"), os.path.join(MODELS, "blocker.json")
+	)
+
+
 def main():
 	logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+	detector = make_detector(sys.argv[1:])
+	log.info("blocking decided by %s", type(detector).__name__)
 	motors = Motors(I2CBus())
 	guard = Guard(motors)
-	detector = LineDetector()
 	recorder = Recorder(DATA)
 
 	def on_frame(frame, captured_at):
