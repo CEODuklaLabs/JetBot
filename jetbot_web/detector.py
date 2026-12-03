@@ -12,14 +12,17 @@ Detection = namedtuple("Detection", "forward left right")
 class LineDetector:
 	def __init__(
 		self,
-		dark_threshold=70,
+		dark_ratio=0.72,
+		floor_percentile=75,
 		roi_top=0.55,
 		min_area=0.01,
 		min_zone=0.03,
-		min_edge=0.5,
+		min_edge=0.3,
 		min_brightness=40,
 	):
-		self.dark_threshold = dark_threshold
+		# Dark means darker than dark_ratio times the floor brightness.
+		self.dark_ratio = dark_ratio
+		self.floor_percentile = floor_percentile
 		self.roi_top = roi_top
 		self.min_area = min_area
 		self.min_zone = min_zone
@@ -33,8 +36,10 @@ class LineDetector:
 		if gray.mean() < self.min_brightness:
 			return Detection(True, True, True)
 
-		dark = (gray < self.dark_threshold).astype(np.uint8)
-		edges = cv2.dilate(cv2.Canny(gray, 50, 150), np.ones((5, 5), np.uint8)) > 0
+		# A high percentile stays on the floor even when a wide line fills the view.
+		threshold = self.dark_ratio * np.percentile(gray, self.floor_percentile)
+		dark = (gray < threshold).astype(np.uint8)
+		edges = cv2.dilate(cv2.Canny(gray, 30, 90), np.ones((5, 5), np.uint8)) > 0
 		# Image borders are not eroded, so they do not count as component outline.
 		outline = (dark > 0) & (cv2.erode(dark, np.ones((3, 3), np.uint8)) == 0)
 
