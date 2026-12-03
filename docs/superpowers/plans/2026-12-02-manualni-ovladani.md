@@ -258,8 +258,8 @@ Parametry byly vybrány na témže vzorku. Zbývá známá slabina: odlesk pásk
 Pro každou složku `data/session-*` zapíše `auto.csv` (návrh z detekce). `labels.csv`
 z robota se nemění.
 
-- [ ] **Step 1:** Testy a kód
-- [ ] **Step 2:** Spuštění na všech nasbíraných snímcích
+- [x] **Step 1:** Testy a kód
+- [x] **Step 2:** Spuštění na všech nasbíraných snímcích
 
 ### Task 11: Stránka na kontrolu popisků
 
