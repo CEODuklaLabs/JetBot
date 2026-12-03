@@ -155,5 +155,7 @@ Potřebuje uživatele u robota. Nahrazuje kroky 3 a 4 Tasku 7 z prvního plánu.
   o dalším postupu rozhodne uživatel.
 - [ ] **Step 3:** Na zemi: 10 nájezdů na čáru vpřed (10 z 10 zastaví), čára vlevo a
   vpravo, couvání, tmavé předměty místo pásky.
+  Zatím (hlášeno uživatelem): vpřed zastavil pokaždé, blokování stran fungovalo,
+  couvání v pořádku. **Tmavé předměty nezkoušeny**, robot přestal odpovídat v síti.
 - [ ] **Step 4:** Do `README.md` zapiš spuštění, učení, výsledky a známé slabiny.
   Commit `docs: network results`.
