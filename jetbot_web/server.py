@@ -30,7 +30,9 @@ class Handler(BaseHTTPRequestHandler):
 				self._reply(200, page.read(), content_type)
 		elif url.path == "/api/status":
 			client = parse_qs(url.query).get("client", [""])[0]
-			self._json(200, self.server.guard.status(client))
+			status = self.server.guard.status(client)
+			status.update(self.server.recorder.status())
+			self._json(200, status)
 		elif url.path == "/stream.mjpg":
 			self._stream()
 		else:
@@ -49,17 +51,40 @@ class Handler(BaseHTTPRequestHandler):
 			self._json(200, {"result": "ok"})
 		elif self.path == "/api/drive":
 			self._drive(body)
+		elif self.path == "/api/record":
+			self._record(body)
 		else:
 			self._json(404, {"result": "not found"})
 
 	def log_message(self, format, *args):
 		pass  # the page polls several times a second
 
+	def _command(self, body):
+		if self.headers.get("Content-Type") != "application/json":
+			raise ValueError("not JSON")
+		return json.loads(body.decode())
+
+	def _record(self, body):
+		try:
+			on = self._command(body)["on"]
+			if not isinstance(on, bool):
+				raise TypeError("on must be true or false")
+		except (ValueError, KeyError, TypeError):
+			self._json(400, {"result": "bad request"})
+			return
+		try:
+			if on:
+				self.server.recorder.start()
+			else:
+				self.server.recorder.stop()
+		except OSError:
+			self._json(500, {"result": "cannot record"})
+		else:
+			self._json(200, {"result": "ok"})
+
 	def _drive(self, body):
 		try:
-			if self.headers.get("Content-Type") != "application/json":
-				raise ValueError("not JSON")
-			command = json.loads(body.decode())
+			command = self._command(body)
 			client = command["client"]
 			if not isinstance(client, str) or not client:
 				raise ValueError("bad client")
@@ -107,9 +132,10 @@ class Handler(BaseHTTPRequestHandler):
 			pass  # the browser went away
 
 
-def make_server(guard, camera, host="0.0.0.0", port=8080):
+def make_server(guard, camera, recorder, host="0.0.0.0", port=8080):
 	server = Server((host, port), Handler)
 	server.guard = guard
 	server.camera = camera
+	server.recorder = recorder
 	server.closing = False
 	return server

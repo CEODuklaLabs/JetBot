@@ -226,3 +226,16 @@ def test_unknown_path(self):      # 404, i pro "/../guard.py"
 - [ ] **Step 4:** Čára jen vlevo a jen vpravo blokuje příslušné zatáčení; couvání funguje.
 - [ ] **Step 5:** Za jízdy vypni Wi-Fi a potom zavři stránku: robot do 1 s stojí.
 - [ ] **Step 6:** Zapiš výsledné prahy do `README.md`. Commit `docs: tuned thresholds`.
+
+### Task 8: Nahrávání snímků (začátek etapy 2)
+
+**Files:** Create `jetbot_web/recorder.py`, `tests/test_recorder.py`; modify `server.py`,
+`__main__.py`, `static/index.html`, `static/app.js`, `tests/test_server.py`
+
+Snímky se ukládají na robotu do `~/jetbot-data/session-<čas>/`, popisky z OpenCV
+(`forward,left,right`) do `labels.csv`. Interval 0,5 s. Při volném místě pod 1 GB nebo
+chybě zápisu se nahrávání vypne; blokování tím nesmí být dotčeno.
+
+- [x] **Step 1:** Testy a `Recorder`.
+- [x] **Step 2:** `POST /api/record {"on": bool}`, stav ve `/api/status`, tlačítko NAHRÁVAT.
+- [ ] **Step 3:** Nasazení na robota a ověření, že snímky a popisky vznikají.

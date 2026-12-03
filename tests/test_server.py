@@ -36,10 +36,26 @@ class FakeCamera:
 		return b"\xff\xd8fake", 1
 
 
+class FakeRecorder:
+	recording = False
+
+	def start(self):
+		self.recording = True
+
+	def stop(self):
+		self.recording = False
+
+	def status(self):
+		return {"recording": self.recording, "saved": 4}
+
+
 class ServerTest(unittest.TestCase):
 	def setUp(self):
 		self.guard = SpyGuard()
-		self.server = make_server(self.guard, FakeCamera(), host="127.0.0.1", port=0)
+		self.recorder = FakeRecorder()
+		self.server = make_server(
+			self.guard, FakeCamera(), self.recorder, host="127.0.0.1", port=0
+		)
 		threading.Thread(target=self.server.serve_forever, daemon=True).start()
 		self.addCleanup(self.server.server_close)
 		self.addCleanup(self.server.shutdown)
@@ -92,6 +108,25 @@ class ServerTest(unittest.TestCase):
 		status, data = self.request("GET", "/api/status?client=a")
 		self.assertEqual(status, 200)
 		self.assertTrue(json.loads(data.decode())["blocked"]["forward"])
+
+	def test_record_on_and_off(self):
+		status, _ = self.request("POST", "/api/record", '{"on": true}')
+		self.assertEqual((status, self.recorder.recording), (200, True))
+		_, data = self.request("GET", "/api/status?client=a")
+		self.assertEqual(json.loads(data.decode())["saved"], 4)
+		self.assertTrue(json.loads(data.decode())["recording"])
+		status, _ = self.request("POST", "/api/record", '{"on": false}')
+		self.assertEqual((status, self.recorder.recording), (200, False))
+
+	def test_record_rejects_bad_input(self):
+		for body, content_type in [
+			('{"on": "yes"}', "application/json"),
+			("[]", "application/json"),
+			('{"on": true}', "text/plain"),
+		]:
+			status, _ = self.request("POST", "/api/record", body, content_type)
+			self.assertEqual(status, 400, body)
+		self.assertFalse(self.recorder.recording)
 
 	def test_page_files(self):
 		for path in ["/", "/app.js"]:

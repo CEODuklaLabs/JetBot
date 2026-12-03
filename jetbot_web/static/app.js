@@ -3,6 +3,7 @@ const buttons = document.querySelectorAll("button[data-direction]");
 const message = document.getElementById("message");
 const speed = document.getElementById("speed");
 const video = document.getElementById("video");
+const record = document.getElementById("record");
 const keys = {
 	ArrowUp: "forward",
 	ArrowDown: "backward",
@@ -17,6 +18,7 @@ const keys = {
 let active = null;
 let timer = null;
 let pending = false;
+let recording = false;
 
 function post(path, body) {
 	const abort = new AbortController();
@@ -112,6 +114,13 @@ document.getElementById("stop").addEventListener("pointerdown", () => {
 	stopRobot();
 });
 
+record.addEventListener("click", () => {
+	record.blur(); // so the space bar keeps meaning STOP
+	post("/api/record", { on: !recording }).catch(() => {
+		message.textContent = "Spojení ztraceno";
+	});
+});
+
 document.addEventListener("keydown", (event) => {
 	if (event.key === " ") {
 		event.preventDefault();
@@ -143,6 +152,11 @@ async function poll() {
 			document.getElementById(name).classList.toggle("blocked", blocked);
 			document.getElementById(`zone-${name}`).classList.toggle("blocked", blocked);
 		}
+		recording = status.recording;
+		record.classList.toggle("recording", recording);
+		record.textContent = recording
+			? `ZASTAVIT NAHRÁVÁNÍ (uloženo ${status.saved})`
+			: `NAHRÁVAT SNÍMKY${status.saved ? ` (naposledy ${status.saved})` : ""}`;
 		if (!status.camera_ok) {
 			message.textContent = "Kamera neposílá obraz, jde jen couvat";
 		} else if (status.busy) {

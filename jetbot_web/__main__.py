@@ -1,6 +1,7 @@
 """Start the robot: python3 -m jetbot_web"""
 
 import logging
+import os
 import signal
 import sys
 import threading
@@ -9,7 +10,11 @@ from .camera import Camera
 from .detector import LineDetector
 from .guard import Guard
 from .motors import I2CBus, Motors
+from .recorder import Recorder
 from .server import make_server
+
+# Outside the code directory, so deploying new code never touches the photos.
+DATA = os.path.expanduser("~/jetbot-data")
 
 log = logging.getLogger("jetbot_web")
 
@@ -27,13 +32,20 @@ def main():
 	motors = Motors(I2CBus())
 	guard = Guard(motors)
 	detector = LineDetector()
-	camera = Camera(lambda frame, at: guard.update(detector.detect(frame), at))
+	recorder = Recorder(DATA)
+
+	def on_frame(frame, captured_at):
+		detection = detector.detect(frame)
+		guard.update(detection, captured_at)  # safety first, then the photo
+		recorder.offer(frame, detection, captured_at)
+
+	camera = Camera(on_frame)
 	stopping = threading.Event()
 	# SIGTERM must run the cleanup below, like Ctrl+C does.
 	signal.signal(signal.SIGTERM, lambda number, frame: sys.exit(0))
 	server = None
 	try:
-		server = make_server(guard, camera)
+		server = make_server(guard, camera, recorder)
 		camera.start()
 		threading.Thread(target=watchdog, args=(guard, stopping), daemon=True).start()
 		log.info("web control on port %d", server.server_address[1])
