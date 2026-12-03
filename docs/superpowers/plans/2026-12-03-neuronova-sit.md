@@ -146,10 +146,13 @@ Největší riziko, proto první. Potřebuje zapnutého robota na síti. Motory 
 
 Potřebuje uživatele u robota. Nahrazuje kroky 3 a 4 Tasku 7 z prvního plánu.
 
-- [ ] **Step 1:** Uživatel nahraje asi 150 nových snímků s jinak položenou páskou, část
+- [x] **Step 1:** Uživatel nahraje asi 150 nových snímků s jinak položenou páskou, část
   na prázdné podlaze. Zkontroluje je na stránce.
-- [ ] **Step 2:** `evaluate.py` na nové sadě. To je nejpoctivější číslo: z této sady se
+- [x] **Step 2:** `evaluate.py` na nové sadě. To je nejpoctivější číslo: z této sady se
   nic neučilo ani neladilo.
+  Výsledek (190 snímků, `data/field`): přehlédnuto vpřed 1/34, vlevo 5/48,
+  vpravo 1/37; falešně 0/156, 3/142, 2/153. **Vlevo nesplňuje hranici 5 %**,
+  o dalším postupu rozhodne uživatel.
 - [ ] **Step 3:** Na zemi: 10 nájezdů na čáru vpřed (10 z 10 zastaví), čára vlevo a
   vpravo, couvání, tmavé předměty místo pásky.
 - [ ] **Step 4:** Do `README.md` zapiš spuštění, učení, výsledky a známé slabiny.
