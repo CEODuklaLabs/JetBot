@@ -14,10 +14,18 @@ LEFT = {"pwm": 8, "forward": 9, "backward": 10, "alt_forward": 0, "alt_backward"
 RIGHT = {"pwm": 13, "forward": 12, "backward": 11, "alt_forward": 3, "alt_backward": 2}
 
 
+def i2c_settings(environ):
+	"""Return (bus, address) of the motor driver; other boards change them."""
+	bus = int(environ.get("JETBOT_I2C_BUS") or 1)
+	address = int(environ.get("JETBOT_I2C_ADDRESS") or "0x60", 0)
+	return bus, address
+
+
 class I2CBus:
-	def __init__(self, bus=1, address=0x60):
+	def __init__(self):
 		import fcntl
 
+		bus, address = i2c_settings(os.environ)
 		self._fd = os.open(f"/dev/i2c-{bus}", os.O_RDWR)
 		fcntl.ioctl(self._fd, I2C_SLAVE, address)
 

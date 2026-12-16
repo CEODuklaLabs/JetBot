@@ -1,6 +1,7 @@
 """Read the CSI camera in its own thread."""
 
 import logging
+import os
 import threading
 import time
 
@@ -16,6 +17,11 @@ PIPELINE = (
 log = logging.getLogger(__name__)
 
 
+def camera_pipeline(environ):
+	"""Return the GStreamer pipeline; JETBOT_CAMERA replaces the CSI one."""
+	return environ.get("JETBOT_CAMERA") or PIPELINE
+
+
 class Camera:
 	def __init__(self, on_frame, source=None, clock=time.monotonic):
 		self._on_frame = on_frame
@@ -27,7 +33,9 @@ class Camera:
 
 	def start(self):
 		if self._source is None:
-			self._source = cv2.VideoCapture(PIPELINE, cv2.CAP_GSTREAMER)
+			self._source = cv2.VideoCapture(
+				camera_pipeline(os.environ), cv2.CAP_GSTREAMER
+			)
 			if not self._source.isOpened():
 				log.error("camera did not open, only backward will work")
 		self._thread = threading.Thread(target=self._run, daemon=True)

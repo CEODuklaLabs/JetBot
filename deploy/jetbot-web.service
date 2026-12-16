@@ -6,6 +6,7 @@ Wants=nvargus-daemon.service
 [Service]
 User=robot2
 SupplementaryGroups=i2c video
+EnvironmentFile=-/etc/default/jetbot-web
 WorkingDirectory=/home/robot2/jetbot-web
 ExecStart=/usr/bin/python3 -m jetbot_web
 # Runs after every exit, also after a crash or kill -9: motors must not keep running.
