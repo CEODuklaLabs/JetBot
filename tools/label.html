@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="cs">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Kontrola popisků</title>
+		<style>
+			body {
+				margin: 0 auto;
+				max-width: 960px;
+				padding: 12px;
+				font-family: sans-serif;
+				text-align: center;
+				background: #1b1b1b;
+				color: #eee;
+			}
+			#view {
+				position: relative;
+				aspect-ratio: 16 / 9;
+			}
+			#view img {
+				display: block;
+				width: 100%;
+				height: 100%;
+			}
+			.zone {
+				position: absolute;
+				top: 55%;
+				bottom: 0;
+				box-sizing: border-box;
+				border-top: 2px solid #ff0;
+				pointer-events: none;
+			}
+			.zone.on {
+				background: rgb(255 40 40 / 35%);
+			}
+			#zone-left {
+				left: 0;
+				width: 33.28%;
+				border-right: 1px solid #ff0;
+			}
+			#zone-forward {
+				left: 33.28%;
+				width: 33.44%;
+			}
+			#zone-right {
+				right: 0;
+				width: 33.28%;
+				border-left: 1px solid #ff0;
+			}
+			button {
+				margin: 8px 4px 0;
+				padding: 14px 22px;
+				font-size: 17px;
+				cursor: pointer;
+			}
+			button[aria-pressed="true"] {
+				background: #c62828;
+				color: #fff;
+			}
+			#error {
+				color: #ff8a80;
+			}
+		</style>
+	</head>
+	<body>
+		<p id="progress">Načítám…</p>
+		<div id="view">
+			<!-- [html-validate-disable-next element-required-attributes: label.js sets src] -->
+			<img id="frame" alt="Snímek z kamery">
+			<div class="zone" id="zone-left"></div>
+			<div class="zone" id="zone-forward"></div>
+			<div class="zone" id="zone-right"></div>
+		</div>
+		<div>
+			<button type="button" id="left" aria-pressed="false">Blokovat VLEVO (A)</button>
+			<button type="button" id="forward" aria-pressed="false">Blokovat VPŘED (W)</button>
+			<button type="button" id="right" aria-pressed="false">Blokovat VPRAVO (D)</button>
+		</div>
+		<div>
+			<button type="button" id="back">Zpět (Backspace)</button>
+			<button type="button" id="confirm">Potvrdit a další (Enter)</button>
+		</div>
+		<p id="error" role="alert"></p>
+		<p>
+			Počítá se jen páska pod žlutou čárou. Zapni všechny části, kterými páska prochází. Jde-li
+			přes celou šířku, stačí nechat všechny tři: při učení z toho bude jen vpřed. Červené pole
+			ukazuje, co je zapnuté.
+		</p>
+		<script src="label.js"></script>
+	</body>
+</html>

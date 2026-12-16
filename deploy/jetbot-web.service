@@ -1,0 +1,17 @@
+[Unit]
+Description=JetBot web control
+After=network.target nvargus-daemon.service
+Wants=nvargus-daemon.service
+
+[Service]
+User=robot2
+SupplementaryGroups=i2c video
+WorkingDirectory=/home/robot2/jetbot-web
+ExecStart=/usr/bin/python3 -m jetbot_web
+# Runs after every exit, also after a crash or kill -9: motors must not keep running.
+ExecStopPost=/usr/bin/python3 -m jetbot_web.motors --off
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
