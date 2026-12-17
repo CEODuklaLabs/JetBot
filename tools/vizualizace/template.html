@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Neuronová síť blocker.onnx – vizualizace</title>
+	<style>
+		:root {
+			color-scheme: light dark;
+			--page: #f9f9f9;
+			--surface: #ffffff;
+			--ink: #191919;
+			--ink2: #666666;
+			--grid: #e7e7e7;
+			--axis: #c2c2c2;
+			--series: #257de0;
+			--against: #ec4647;
+			--mute: #c2c2c2;
+			--critical: #dc3c3d;
+			--border: rgba(11, 11, 11, 0.1);
+		}
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--page: #0b0b0b;
+				--surface: #191919;
+				--ink: #efefef;
+				--ink2: #9c9c9c;
+				--grid: #303030;
+				--axis: #474747;
+				--series: #338ced;
+				--against: #eb6263;
+				--mute: #474747;
+				--border: rgba(255, 255, 255, 0.1);
+			}
+		}
+		* { box-sizing: border-box; }
+		body {
+			margin: 0;
+			background: var(--page);
+			color: var(--ink);
+			font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+		}
+		main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+		h1 { font-size: 28px; margin: 0 0 4px; font-weight: 600; }
+		h2 { font-size: 20px; margin: 40px 0 4px; font-weight: 600; }
+		h3 { font-size: 16px; margin: 28px 0 4px; font-weight: 600; }
+		h4 { font-size: 14px; margin: 0 0 8px; font-weight: 600; }
+		p { margin: 4px 0 12px; }
+		.sub, .note { color: var(--ink2); }
+		.note { font-size: 13px; }
+		code { font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; }
+		figure { margin: 0; }
+		figcaption { font-weight: 600; font-size: 14px; }
+		figcaption small { display: block; font-weight: 400; color: var(--ink2); }
+		.cap { font-size: 12px; color: var(--ink2); margin-top: 3px; font-weight: 400; }
+		.card {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			padding: 20px;
+		}
+		.kpis {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+			gap: 12px;
+			margin-top: 20px;
+		}
+		.kpi { padding: 16px 18px; }
+		.kpi .v { font-size: 28px; font-weight: 600; line-height: 1.2; }
+		.kpi .l { color: var(--ink2); font-size: 13px; }
+
+		/* Frame picker */
+		.picker { margin-top: 20px; padding: 14px 16px 10px; }
+		.picker-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+		.strip {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+			gap: 8px;
+			padding: 10px 2px 4px;
+		}
+		.view-switch {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 6px;
+			font-size: 13px;
+			color: var(--ink2);
+		}
+		.seg {
+			padding: 4px 10px;
+			border: 1px solid var(--axis);
+			border-radius: 999px;
+			background: transparent;
+			color: var(--ink);
+			font: inherit;
+			cursor: pointer;
+		}
+		.seg[aria-pressed="true"] {
+			background: color-mix(in srgb, var(--series) 16%, var(--surface));
+			border-color: var(--series);
+			font-weight: 600;
+		}
+		#view-note { margin: 6px 0 14px; }
+		.thumb {
+			padding: 3px;
+			border: 1px solid var(--border);
+			border-radius: 9px;
+			background: var(--surface);
+			color: var(--ink);
+			font: inherit;
+			font-size: 11px;
+			text-align: left;
+			cursor: pointer;
+		}
+		.thumb img { display: block; width: 100%; border-radius: 6px; }
+		.thumb span { display: block; padding: 3px 2px 0; line-height: 1.3; }
+		.thumb[aria-pressed="true"] { outline: 2px solid var(--series); outline-offset: 1px; }
+		.thumb.bad span::before { content: "⚠ "; color: var(--critical); }
+
+		/* Maps laid over the network input */
+		.tile {
+			position: relative;
+			aspect-ratio: 224 / 96;
+			overflow: hidden;
+			border-radius: 6px;
+			background: var(--surface);
+			border: 1px solid var(--border);
+		}
+		.tile img { position: absolute; inset: 0; width: 100%; height: 100%; }
+		.tile .bg { filter: grayscale(1); opacity: 0.3; }
+		.tile .px { image-rendering: pixelated; }
+
+		/* The path of one frame */
+		.path {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+			gap: 14px 20px;
+		}
+		.path li { position: relative; }
+		.path li + li::before {
+			content: "→";
+			position: absolute;
+			left: -16px;
+			top: 50%;
+			transform: translateY(-50%);
+			color: var(--ink2);
+			font-size: 13px;
+		}
+		.step {
+			width: 100%;
+			height: 100%;
+			display: flex;
+			flex-direction: column;
+			gap: 3px;
+			padding: 6px;
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			background: var(--surface);
+			color: var(--ink);
+			font: inherit;
+			font-size: 11px;
+			line-height: 1.3;
+			text-align: left;
+			cursor: pointer;
+		}
+		.step:hover { border-color: var(--axis); }
+		.step[aria-pressed="true"] { outline: 2px solid var(--series); outline-offset: 1px; }
+		.step.pool { border-style: dashed; }
+		.step .sname { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+		.step .sgrid { color: var(--ink2); }
+		.step .chan { display: block; height: 4px; border-radius: 2px; background: var(--grid); }
+		.step .chan i { display: block; height: 100%; min-width: 2px; border-radius: 2px; background: var(--series); }
+		.mini {
+			aspect-ratio: 224 / 96;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			padding: 2px 6px;
+			border: 1px solid var(--border);
+			border-radius: 6px;
+			font-variant-numeric: tabular-nums;
+		}
+		.mini .on { font-weight: 600; }
+		.mini .on::before { content: "■ "; color: var(--series); }
+		.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 0; font-size: 13px; color: var(--ink2); }
+
+		/* Explanation of the selected step */
+		.layer { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--grid); }
+		.layer-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+		.layer-head h3 { margin: 0; flex: 1; font-size: 18px; }
+		.layer-head h3 small { font-weight: 400; color: var(--ink2); font-size: 14px; }
+		.layer-body {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: 28px;
+			margin-top: 12px;
+		}
+		.facts {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px 24px;
+			margin: 0 0 12px;
+		}
+		.facts dt { font-size: 12px; color: var(--ink2); }
+		.facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+		.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+		.chans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+		.extra { margin-top: 14px; }
+		.extra svg { width: 100%; max-width: 560px; height: auto; }
+		.filters { display: block; width: 220px; image-rendering: pixelated; border-radius: 4px; }
+		.big { image-rendering: pixelated; width: 100%; display: block; border-radius: 6px; }
+
+		button.plain {
+			padding: 6px 12px;
+			border: 1px solid var(--axis);
+			border-radius: 8px;
+			background: transparent;
+			color: var(--ink);
+			font: inherit;
+			font-size: 14px;
+			cursor: pointer;
+		}
+		button.plain:hover:not(:disabled) { background: var(--grid); }
+		button.plain:disabled { opacity: 0.4; cursor: default; }
+		#toggle-table { margin-top: 12px; }
+
+		.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+		svg text { fill: var(--ink2); font-size: 11px; font-family: inherit; }
+		.hit { cursor: pointer; }
+		.hit:focus { outline: none; }
+		.hit:focus-visible { outline: 2px solid var(--series); }
+		table { border-collapse: collapse; width: 100%; font-size: 14px; }
+		th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--grid); }
+		th:first-child, td:first-child { text-align: left; }
+		th { font-weight: 600; color: var(--ink2); font-size: 13px; }
+		td.num { font-variant-numeric: tabular-nums; }
+		td.warn { font-weight: 600; }
+		.left2 th:nth-child(2), .left2 td:nth-child(2) { text-align: left; }
+
+		/* Decision */
+		.detail { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; }
+		.frame { position: relative; }
+		.frame img { display: block; width: 100%; border-radius: 8px; }
+		.frame svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+		.prow {
+			display: grid;
+			grid-template-columns: 64px 1fr 44px;
+			align-items: center;
+			gap: 10px;
+			margin-top: 14px;
+		}
+		.prow .name { font-weight: 600; }
+		.track {
+			position: relative;
+			height: 18px;
+			background:
+				linear-gradient(var(--grid), var(--grid)) 0 0 / 1px 100% no-repeat,
+				linear-gradient(var(--grid), var(--grid)) 50% 0 / 1px 100% no-repeat,
+				linear-gradient(var(--grid), var(--grid)) 100% 0 / 1px 100% no-repeat;
+			border-bottom: 1px solid var(--axis);
+		}
+		.bar { height: 16px; border-radius: 0 4px 4px 0; background: var(--mute); }
+		.bar.on { background: var(--series); }
+		.tick { position: absolute; top: -3px; width: 2px; height: 22px; background: var(--ink); }
+		.val { font-variant-numeric: tabular-nums; text-align: right; }
+		.axis { display: grid; grid-template-columns: 64px 1fr 44px; gap: 10px; margin-top: 2px; }
+		.axis div { position: relative; height: 14px; }
+		.axis span { position: absolute; transform: translateX(-50%); font-size: 11px; color: var(--ink2); }
+		.verdict { grid-column: 2 / 4; font-size: 13px; color: var(--ink2); margin-top: -6px; }
+		.verdict.bad { color: var(--ink); font-weight: 600; }
+		.verdict.bad::before { content: "⚠ "; color: var(--critical); }
+		.key { margin-top: 14px; font-size: 13px; color: var(--ink2); }
+		.tiles3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+		.tiles3 figcaption { margin-bottom: 6px; }
+		.ramp-legend { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--ink2); }
+		.ramp-legend i {
+			display: block;
+			width: 160px;
+			height: 10px;
+			border-radius: 3px;
+			border: 1px solid var(--border);
+			background: linear-gradient(to right, var(--against), transparent 50%, var(--series));
+		}
+
+		#tip {
+			position: fixed;
+			z-index: 10;
+			max-width: 280px;
+			padding: 8px 10px;
+			border-radius: 8px;
+			border: 1px solid var(--border);
+			background: var(--surface);
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+			font-size: 13px;
+			pointer-events: none;
+		}
+		#tip[hidden] { display: none; }
+		@media (max-width: 820px) {
+			.charts, .detail, .layer-body { grid-template-columns: 1fr; }
+			.tiles3 { grid-template-columns: 1fr; }
+		}
+	</style>
+</head>
+<body>
+<main>
+	<header>
+		<h1>Neuronová síť <code>blocker.onnx</code></h1>
+		<p class="sub">
+			Malá síť na robotovi JetBot, která z obrazu rozhoduje, jestli je zablokovaný směr
+			vpřed, vlevo nebo vpravo. Vyberte snímek z vašich dat a sledujte, co se s ním děje
+			vrstvu po vrstvě a jak z toho vznikne rozhodnutí.
+		</p>
+	</header>
+	<section class="kpis" id="kpis" aria-label="Základní čísla"></section>
+
+	<section class="card picker" aria-label="Výběr snímku">
+		<div class="picker-head">
+			<b>Vybraný snímek</b>
+			<span class="note">Celá stránka ukazuje tento snímek. Přepínání: klik nebo šipky ← →.</span>
+		</div>
+		<div class="strip" id="strip" role="group" aria-label="Snímky"></div>
+	</section>
+
+	<h2>1. Cesta snímku sítí</h2>
+	<p class="sub" id="path-intro"></p>
+	<div class="card">
+		<div class="view-switch" role="group" aria-label="Co ukazují mapy">
+			<span>Mapy ukazují:</span>
+			<button type="button" class="seg" data-view="dev" aria-pressed="true">rozdíl proti běžnému snímku</button>
+			<button type="button" class="seg" data-view="raw" aria-pressed="false">surovou odezvu vrstvy</button>
+		</div>
+		<p class="note" id="view-note"></p>
+		<ol class="path" id="path" aria-label="Kroky sítě"></ol>
+		<div class="legend">
+			<span>Mapa = průměr přes všechny kanály, sytější modř = silnější.</span>
+			<span>Modrý proužek = počet kanálů (plný = 512).</span>
+			<span>Čárkovaně = zmenšení bez parametrů.</span>
+		</div>
+		<div class="layer" id="layer"></div>
+	</div>
+
+	<h2>2. Jak padlo rozhodnutí</h2>
+	<p class="sub">
+		Síť hodnotí jen dolních 45 % obrazu (podlahu před robotem). Štítek je zkontrolovaná
+		odpověď ze složky <code>labels</code>, rozhodnutí je to, co by robot opravdu udělal.
+	</p>
+	<div class="card">
+		<div class="detail">
+			<div>
+				<div class="frame" id="frame"></div>
+				<p class="note" id="frame-note"></p>
+			</div>
+			<div id="probs"></div>
+		</div>
+	</div>
+
+	<h3>Z čeho se skládá skóre</h3>
+	<p class="note">
+		Poslední vrstva skóre jen sčítá, takže se dá přesně rozložit na 5×13 políček mřížky.
+		Modré políčko přidává k blokování, červené ubírá. Součet všech políček a posunu dá přesně
+		skóre sítě, nejde o odhad. Políčko ale „vidí“ i své okolí, ne jen vlastní čtverec.
+		Tři mapy jednoho snímku mají společné měřítko.
+	</p>
+	<div class="card">
+		<div class="tiles3" id="scores"></div>
+		<div class="ramp-legend"><span>ubírá</span><i></i><span>přidává k blokování</span></div>
+	</div>
+
+	<h3>Kam se síť dívá: zakrytí části obrazu</h3>
+	<p class="note">
+		Postupně se zakrývá čtverec 24 px a měří se, jak moc klesne skóre pro daný směr.
+		Sytější modř = tahle oblast mluví pro blokování. Slabá modř = zakrytí té oblasti
+		rozhodnutí skoro nezmění.
+	</p>
+	<div class="card"><div class="tiles3" id="occlusion"></div></div>
+
+	<h2>3. Kde má síť parametry a kde počítá</h2>
+	<p class="sub">Kliknutím na sloupec vyberete blok v části 1.</p>
+	<div class="card">
+		<div class="charts">
+			<figure id="chart-params"></figure>
+			<figure id="chart-macs"></figure>
+		</div>
+		<button type="button" class="plain" id="toggle-table" aria-expanded="false">Zobrazit tabulku</button>
+		<div id="blocks-table" hidden></div>
+		<p class="note">
+			Celý graf všech uzlů (včetně spojů uvnitř Fire modulů) otevřete v Netronu:
+			<code>netron.app</code>, soubor <code>models/blocker.onnx</code> z tohoto repozitáře.
+			Soubor se otevře lokálně v prohlížeči.
+		</p>
+	</div>
+
+	<h2>4. Jak si vede na uložených datech</h2>
+	<p class="sub">
+		Nejhorší chyba je <b>minutá překážka</b>: štítek říká „blokováno“, síť pustí robota dál.
+		Falešný poplach jen zbytečně zastaví.
+	</p>
+	<div class="card" id="metrics"></div>
+	<p class="note" id="footer"></p>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+/*__SCRIPT__*/
+</script>
+</body>
+</html>
